@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["6LQ37WV8ND.de.caliness.app"],
+        "components": [
+          { "/": "/einladung/*", "comment": "Einladungen zu Freunde-Challenges öffnen CALI (EinladungLinkPlugin.swift)" }
+        ]
+      }
+    ]
+  }
+}

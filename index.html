@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Einladung zu CALI</title>
+<meta property="og:title" content="Du bist zu einer CALI-Challenge eingeladen">
+<meta property="og:description" content="Sammelt zusammen Schritte. Tipp auf den Link und mach mit.">
+<style>
+  :root { --bg:#0b0d10; --karte:#15181d; --rand:#2a2f37; --text:#f4f1ea; --leise:#9aa1ab; --gold:#ecc472; --gold-tief:#b8913f; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif; }
+  main { max-width:440px; margin:0 auto; min-height:100dvh; padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 24px); display:flex; flex-direction:column; gap:18px; }
+  .marke { font-weight:800; letter-spacing:.18em; color:var(--gold); font-size:13px; }
+  h1 { font-size:30px; line-height:1.12; margin:0; font-weight:800; }
+  p { margin:0; font-size:16px; line-height:1.45; }
+  .leise { color:var(--leise); font-size:14px; }
+  .karte { background:var(--karte); border:1px solid var(--rand); border-radius:20px; padding:16px; }
+  .karte .titel { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--gold); text-transform:uppercase; margin-bottom:6px; }
+  .code { font-size:28px; font-weight:800; letter-spacing:.08em; user-select:all; -webkit-user-select:all; }
+  .aktionen { margin-top:auto; display:flex; flex-direction:column; gap:10px; }
+  .knopf { display:flex; align-items:center; justify-content:center; width:100%; min-height:56px; border-radius:20px; font-size:17px; font-weight:800; text-decoration:none; border:0; cursor:pointer; font-family:inherit; }
+  .haupt { background:var(--gold); color:#1a1408; box-shadow:0 4px 0 var(--gold-tief); }
+  .neben { background:transparent; color:var(--text); border:2px solid var(--rand); min-height:50px; font-size:15px; }
+  .hinweis { text-align:center; font-size:13px; color:var(--leise); }
+  .fehler { color:var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <div class="marke">CALI</div>
+  <h1 id="titel">Du bist zu einer Challenge eingeladen.</h1>
+  <p>Sammelt zusammen Schritte, als Team oder im Wettkampf. CALI zählt mit.</p>
+  <div class="karte" id="codekarte">
+    <div class="titel">Dein Code</div>
+    <div class="code" id="code">…</div>
+  </div>
+  <div class="aktionen" id="aktionen">
+    <button class="knopf haupt" id="laden" type="button">CALI laden und mitmachen</button>
+    <p class="hinweis" id="ladenText">Dein Code wird dabei kopiert. Nach der Installation öffnest du CALI und tippst auf „Ich habe eine Einladung“, dann auf „Einladung einfügen“.</p>
+    <a class="knopf neben" id="oeffnen" href="#">Ich habe CALI schon</a>
+  </div>
+</main>
+<script>
+  // Einladungsseite ohne App und ohne Anmeldung (einladung-seite/README.md).
+  // Adresse: /einladung/<CODE>. Ist CALI installiert, öffnet iOS den Link direkt in der App
+  // (Universal Link); diese Seite sieht dann niemand.
+  (function () {
+    // Bis zum Store-Start der öffentliche TestFlight-Link, danach der App-Store-Link.
+    var LADEN = 'https://testflight.apple.com/join/gqXVeyaC';
+    var ZEICHEN = /[^A-HJ-NP-Z2-9]/g; // wie lib/freunde/einladungLink.ts
+    var treffer = location.pathname.match(/\/einladung\/([A-Za-z0-9-]+)/);
+    var code = treffer ? treffer[1].toUpperCase().replace(ZEICHEN, '').slice(0, 10) : '';
+    var gueltig = code.length === 10;
+    var lesbar = gueltig ? code.slice(0, 5) + '-' + code.slice(5) : '';
+
+    if (!gueltig) {
+      document.getElementById('titel').textContent = 'Diese Einladung ist unvollständig.';
+      document.getElementById('codekarte').innerHTML = '<p class="fehler">Bitte die Person, die dich eingeladen hat, um den ganzen Link oder den Code.</p>';
+      document.getElementById('oeffnen').style.display = 'none';
+      document.getElementById('ladenText').textContent = 'In CALI kannst du den Code später unter „Ich habe eine Einladung“ eingeben.';
+    } else {
+      document.getElementById('code').textContent = lesbar;
+      document.getElementById('oeffnen').href = 'caliness://einladung/' + code;
+    }
+
+    document.getElementById('laden').addEventListener('click', function () {
+      var weiter = function () { location.href = LADEN; };
+      if (gueltig && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lesbar).then(weiter, weiter);
+      } else {
+        weiter();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
